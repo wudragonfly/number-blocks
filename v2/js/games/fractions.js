@@ -289,7 +289,7 @@ function mixedRound() {
 
 export default {
   id: 'fractions',
-  rounds: 8,
+  rounds: 5,
   levelHints: {
     1: { zh: '一半和四分之一', en: 'Halves & quarters' },
     2: { zh: '认识 1/2 到 1/8 · 自己涂', en: 'Unit fractions · shade it' },

@@ -172,7 +172,7 @@ function bigRound() {
 
 export default {
   id: 'division',
-  rounds: 8,
+  rounds: 5,
   levelHints: {
     1: { zh: '分成两半', en: 'Halves' },
     2: { zh: '÷2 · ÷5 · ÷10', en: 'Divide by 2, 5, 10' },

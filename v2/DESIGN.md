@@ -43,8 +43,8 @@ Feedback policy (uniform across games):
 4. 3-correct streak → bonus fanfare. End of session → star screen (always ≥ 1 star:
    3★ ≥ 90% first-try accuracy, 2★ ≥ 65%, else 1★).
 
-Sessions are short by design: **8 rounds** per standard quiz, **5 rounds** for guided
-multi-step strategy levels (Memory Match is one board).
+Sessions are short by design: **5 rounds** per quiz at every level.
+Memory Match remains one complete board.
 
 Guided strategy rounds do not reveal the calculation automatically. The child answers
 each split or partial equation, and only a correct choice unlocks the next animation.
@@ -196,7 +196,7 @@ round factory:
 
 ```js
 export default {
-  id, name, rounds: 8 | ((level) => 5),
+  id, name, rounds: 5,
   levelCount?: 5,                                  // defaults to hint count
   levelHints: { 1: {en,zh}, … },                   // shown in level picker
   extraSettings?: [...],

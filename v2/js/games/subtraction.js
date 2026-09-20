@@ -485,7 +485,7 @@ function strategySubRound(a, b, kind) {
 export default {
   id: 'subtraction',
   levelCount: 9,
-  rounds: (level) => ([3, 4, 5, 6, 7, 8, 9].includes(level) ? 5 : 8),
+  rounds: 5,
   levelHints: {
     1: { zh: '5以内', en: 'Within 5' },
     2: { zh: '10以内', en: 'Within 10' },

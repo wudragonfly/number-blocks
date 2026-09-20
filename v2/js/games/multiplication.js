@@ -77,9 +77,9 @@ function groupsRound() {
   const m = randInt(2, 5);
   const total = k * m;
   return {
-    prompt: { zh: `${k} 组 ${m}，一共几个？`, en: `${k} groups of ${m} — how many in all?` },
+    prompt: { zh: `${k}组，每组${m}个，一共几个？`, en: `${k} groups of ${m} — how many in all?` },
     speak: {
-      zh: `${numWords(k).zh}组${numWords(m).zh}，一共几个？`,
+      zh: `${numWords(k).zh}组，每组${numWords(m).zh}个，一共几个？`,
       en: `${numWords(k).en} groups of ${numWords(m).en} — how many in all?`,
     },
     choices: numberChoices(total, { min: 2, max: total + 5, near: [total - m, total + m, total - 1, total + 1] }).map((v) => ({ value: v })),
@@ -187,9 +187,9 @@ function bigRound() {
 
 export default {
   id: 'multiplication',
-  rounds: 8,
+  rounds: 5,
   levelHints: {
-    1: { zh: '几组几 · 跳着数', en: 'Groups & skip counting' },
+    1: { zh: '几组，每组几个 · 跳着数', en: 'Groups & skip counting' },
     2: { zh: '乘法表 2·3·4·5·10', en: 'Tables 2, 3, 4, 5, 10' },
     3: { zh: '乘法表到 9×9', en: 'All tables to 9×9' },
     4: { zh: '缺数 · 平方数', en: 'Missing factor & squares' },

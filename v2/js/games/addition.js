@@ -216,7 +216,7 @@ function threeAddendRound() {
 export default {
   id: 'addition',
   levelCount: 7,
-  rounds: (level) => ([3, 5, 6].includes(level) ? 5 : 8),
+  rounds: 5,
   levelHints: {
     1: { zh: '和 ≤ 5', en: 'Sums to 5' },
     2: { zh: '和 ≤ 10', en: 'Sums to 10' },

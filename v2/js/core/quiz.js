@@ -33,7 +33,7 @@ export function openLevelPicker(game, current, onPick) {
  */
 export function runQuiz(container, game, ctx) {
   const { level } = ctx;
-  const rounds = typeof game.rounds === 'function' ? game.rounds(level) : (game.rounds ?? 8);
+  const rounds = typeof game.rounds === 'function' ? game.rounds(level) : (game.rounds ?? 5);
 
   let i = 0;
   let firstTry = 0;

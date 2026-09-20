@@ -277,7 +277,7 @@ function decAddRound() {
 
 export default {
   id: 'decimals',
-  rounds: 8,
+  rounds: 5,
   levelHints: {
     1: { zh: '十分之几 · 0.1到0.9', en: 'Tenths · 0.1 to 0.9' },
     2: { zh: '百格图 · 百分数', en: 'Hundred-grid · percent' },
