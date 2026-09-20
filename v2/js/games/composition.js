@@ -1,145 +1,230 @@
-// composition.js — 分与合: the signature split — find the missing part.
-import { renderBlockChar, renderTensOnes } from '../core/blocks.js';
-import { el } from '../core/ui.js';
-import { numWords, stateEq, fmtPair } from '../core/i18n.js';
-import { randInt, pick, pickN, numberChoices } from '../core/util.js';
+// Smart splits: the child solves each transformation before the next is shown.
+import { el, bi } from '../core/ui.js';
+import { randInt, pick, pickN, numberChoices, shuffle } from '../core/util.js';
 
-const S = {
-  ask: { zh: '{a} 和几合成 {n}？', en: '{a} and what make {n}?' },
-  ask3: { zh: '{a}、{b} 和几合成 {n}？', en: '{a}, {b} and what make {n}?' },
-};
+const pair = (zh, en) => ({ zh, en });
+function step(question, answer, prompt, hint, choices) {
+  return { question, answer, prompt, hint, choices, equation: question.replace('?', String(answer)) };
+}
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
+function transferSteps(a, b) {
+  const target = Math.ceil(a / 10) * 10;
+  const gap = target - a;
+  const rest = b - gap;
+  return [
+    step(`${a} + ? = ${target}`, gap,
+      pair(`把${a}凑成${target}，要移来多少？`, `How much moves to ${a} to make ${target}?`),
+      pair(`想一想，${a}离${target}还差多少。`, `How far is ${a} from ${target}?`)),
+    step(`${a} + ${b} = ${target} + ?`, rest,
+      pair(`左边多了${gap}，右边要剩多少？`, `The first addend gains ${gap}. What remains in the other?`),
+      pair(`从${b}里拿走${gap}，总数才不变。`, `Take ${gap} away from ${b} to keep the same total.`)),
+    step(`${target} + ${rest} = ?`, a + b,
+      pair('现在用整十数算出结果。', 'Now add using the round ten.'),
+      pair('先加十位，再加个位。', 'Add the tens, then the ones.')),
+  ];
+}
 
-function armsSvg() {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 220 44');
-  svg.setAttribute('width', '220');
-  svg.setAttribute('height', '44');
-  for (const x2 of [40, 180]) {
-    const line = document.createElementNS(SVG_NS, 'line');
-    line.setAttribute('x1', '110');
-    line.setAttribute('y1', '4');
-    line.setAttribute('x2', String(x2));
-    line.setAttribute('y2', '40');
-    line.setAttribute('class', 'bond-line');
-    svg.appendChild(line);
+function compensationSteps(a, b, subtract) {
+  const target = Math.ceil(b / 10) * 10;
+  const gap = target - b;
+  const interim = subtract ? a - target : a + target;
+  const answer = subtract ? a - b : a + b;
+  const op = subtract ? '−' : '+';
+  const correction = subtract ? '+' : '−';
+  return [
+    step(`${a} ${op} ${target} = ?`, interim,
+      pair(`先${subtract ? '减' : '加'}整十数${target}。`, `First ${subtract ? 'subtract' : 'add'} ${target}.`),
+      pair('只改变十位，个位先不变。', 'Change the tens; keep the ones.')),
+    step(`${a} ${op} ${b} = ${interim} ${correction} ?`, gap,
+      pair(subtract ? '刚才多减了多少？把它加回来。' : '刚才多加了多少？把它减回去。',
+        subtract ? 'How much extra did we subtract? Add it back.' : 'How much extra did we add? Take it back.'),
+      pair(`比较${b}和${target}相差多少。`, `Find the difference between ${b} and ${target}.`)),
+    step(`${interim} ${correction} ${gap} = ?`, answer,
+      pair('调整以后，答案是几？', 'What is the answer after adjusting?'),
+      pair(subtract ? '多减了，所以要加回来。' : '多加了，所以要减回去。',
+        subtract ? 'We subtracted too much, so add back.' : 'We added too much, so subtract.')),
+  ];
+}
+
+export function makeLesson(level) {
+  let a, b, answer, expression, paths;
+  if (level === 1) {
+    a = 10 * randInt(1, 7) + randInt(3, 8);
+    const gap = 10 - a % 10;
+    b = randInt(gap + 1, 9); // Always requires a real split across a ten.
+    const rest = b - gap;
+    const target = a + gap;
+    answer = a + b;
+    expression = `${a} + ${b}`;
+    paths = [{ name: pair('拆数凑整', 'Split to make a ten'), steps: [
+      step(`${a} + ? = ${target}`, gap,
+        pair(`先把${a}凑成${target}。`, `First bring ${a} up to ${target}.`),
+        pair('看看个位，还差几就到下一个十？', 'How many more ones reach the next ten?')),
+      step(`${b} = ${gap} + ?`, rest,
+        pair(`把${b}拆开，拿出${gap}，还剩多少？`, `Split ${b}: after taking ${gap}, what remains?`),
+        pair(`用${b}减去${gap}。`, `Subtract ${gap} from ${b}.`)),
+      step(`${target} + ${rest} = ?`, answer,
+        pair('凑好整十，再加剩下的。', 'Add the remaining part to the round ten.'),
+        pair('整十数加上剩下的个位。', 'Add the remaining ones to the tens.')),
+    ] }];
+  } else if (level === 2) {
+    a = 10 * randInt(1, 5) + pick([7, 8, 9]);
+    b = 10 * randInt(1, Math.floor((99 - a) / 10) - 1) + randInt(3, 9);
+    answer = a + b;
+    expression = `${a} + ${b}`;
+    paths = [{ name: pair('移一移，和不变', 'Move some, keep the total'), steps: transferSteps(a, b) }];
+  } else if (level === 3) {
+    const target = 10 * randInt(2, 7);
+    b = target - pick([1, 2, 3]);
+    a = randInt(target + 1, 99);
+    answer = a - b;
+    expression = `${a} − ${b}`;
+    paths = [{ name: pair('先多减，再补回', 'Subtract a ten, then add back'), steps: compensationSteps(a, b, true) }];
+  } else if (level === 4) {
+    const ones = randInt(2, 8);
+    a = 10 * randInt(1, 4) + ones;
+    const c = 10 - ones;
+    // Exactly one pair sums to a multiple of ten.
+    b = pick(Array.from({ length: 29 }, (_, i) => i + 11)
+      .filter(v => (v + a) % 10 !== 0 && (v + c) % 10 !== 0));
+    const values = shuffle([a, b, c]);
+    const pairs = [[0, 1], [0, 2], [1, 2]].map(([i, j], value) => ({
+      value, label: `${values[i]} + ${values[j]}`, sum: values[i] + values[j],
+    }));
+    const chosen = pairs.find(p => p.sum % 10 === 0);
+    answer = a + b + c;
+    expression = values.join(' + ');
+    paths = [{ name: pair('找一对，先凑整', 'Find a pair that makes a ten'), steps: [
+      { question: expression, answer: chosen.value, choices: pairs,
+        prompt: pair('哪两个数先相加，能凑成整十？', 'Which pair makes a multiple of ten?'),
+        hint: pair('找个位相加等于10的两个数。', 'Find two ones digits that add to 10.'),
+        equation: chosen.label },
+      step(`${chosen.label} = ?`, a + c,
+        pair('这一对合起来是多少？', 'What is the total of this pair?'),
+        pair('个位凑成10，别忘了加上原来的十位。', 'The ones make ten; include the original tens.')),
+      step(`${a + c} + ${b} = ?`, answer,
+        pair('再加上剩下的数。', 'Now add the remaining number.'),
+        pair('先加十位，再加个位。', 'Add the tens, then the ones.')),
+    ] }];
+  } else {
+    a = 10 * randInt(1, 4) + pick([7, 8, 9]);
+    b = 10 * randInt(1, 3) + pick([7, 8, 9]);
+    answer = a + b;
+    expression = `${a} + ${b}`;
+    paths = [
+      { name: pair('移一移，和不变', 'Move some, keep the total'), steps: transferSteps(a, b) },
+      { name: pair('先多加，再减回', 'Add a ten, then take back'), steps: compensationSteps(a, b, false) },
+    ];
   }
-  return svg;
+  return { expression, answer, paths };
 }
 
-// `unit` is the block size for BOTH branches — whole and parts share blocks
-function charOrComposite(n, unit) {
-  return n <= 10
-    ? renderBlockChar(n, { size: unit, label: true })
-    : renderTensOnes(n, { unit });
-}
-
-function bondRound(N, knownParts, maxN = 10) {
-  const known = knownParts.reduce((s, v) => s + v, 0);
-  const missing = N - known;
-  const prompt = knownParts.length === 1
-    ? fmtPair(S.ask, { a: knownParts[0], n: N })
-    : fmtPair(S.ask3, { a: knownParts[0], b: knownParts[1], n: N });
-  const speak = knownParts.length === 1
-    ? fmtPair(S.ask, { a: numWords(knownParts[0]), n: numWords(N) })
-    : fmtPair(S.ask3, { a: numWords(knownParts[0]), b: numWords(knownParts[1]), n: numWords(N) });
-  const ghostSize = N <= 6 ? 50 : 44;
-
+function strategyRound(level) {
+  const lesson = makeLesson(level);
+  const completed = `${lesson.expression} = ${lesson.answer}`;
   return {
-    prompt,
-    speak,
-    choices: numberChoices(missing, {
-      min: N >= 100 ? 10 : 1,
-      max: N >= 100 ? 90 : Math.max(10, N),
-      near: N >= 100 ? [missing - 10, missing + 10, missing - 20, missing + 20] : undefined,
-    }).map((v) => ({ value: v })),
-    answer: missing,
-    board(boardEl) {
-      // ONE unit size for whole and parts (they're the same blocks, split!),
-      // sized by the level's biggest number so every round at a level matches
-      const unit = Math.min(38, Math.max(14, Math.floor(300 / (2 * maxN - 1))));
-      const topSize = unit;
-      const partSize = unit;
-      const parts = el('div', { class: 'bond-arms' },
-        ...knownParts.map((p) => charOrComposite(p, partSize)),
-        el('span', { class: 'ghost-slot' },
-          renderBlockChar(1, { ghost: true, size: ghostSize, say: false }))
-      );
-      boardEl.appendChild(el('div', { class: 'bond-diagram' },
-        N >= 100
-          ? el('div', { class: 'compare-card', style: { pointerEvents: 'none' } }, String(N))
-          : charOrComposite(N, topSize),
-        armsSvg(),
-        parts
-      ));
-    },
-    hint(boardEl) {
-      if (N <= 10) {
-        // show the whole with the missing part glowing on top
-        const diagram = boardEl.querySelector('.bond-diagram');
-        diagram?.prepend(el('div', { class: 'board-note anim-pop' },
-          renderBlockChar(N, { size: 20, markTop: missing, say: false, label: true })));
+    input: 'custom', answer: lesson.answer,
+    prompt: `${lesson.expression} = ?`,
+    speak: pair('怎样算更方便？', 'How can we make this easier?'),
+    completedPrompt: completed,
+    completedSpeak: pair(`答案是${lesson.answer}。`, `The answer is ${lesson.answer}.`),
+    board(boardEl, api) {
+      let path = lesson.paths.length === 1 ? lesson.paths[0] : null;
+      let index = 0;
+      let busy = false;
+      let activeButtons = [];
+      const trail = el('div', { class: 'strategy-trail', 'aria-live': 'polite' });
+      const challenge = el('div', { class: 'strategy-challenge' });
+      const method = el('div', { class: 'strategy-method' });
+      const counter = el('div', { class: 'strategy-step-count' });
+      boardEl.appendChild(el('div', { class: 'strategy-demo smart-splits' },
+        el('div', { class: 'strategy-head' }, method, counter), trail, challenge));
+
+      function renderStep(announce = false) {
+        const current = path.steps[index];
+        method.replaceChildren(bi(path.name));
+        counter.textContent = `${index + 1} / ${path.steps.length}`;
+        const feedback = el('div', { class: 'strategy-feedback', 'aria-live': 'polite' });
+        const hint = el('button', { class: 'strategy-direct-toggle', 'aria-expanded': 'false' },
+          bi(pair('我需要帮助', 'I need help')));
+        hint.addEventListener('click', () => {
+          if (busy || api.isLocked()) return;
+          feedback.replaceChildren(bi(current.hint));
+          hint.setAttribute('aria-expanded', 'true');
+          api.speak(current.hint);
+        });
+        const choices = current.choices || numberChoices(current.answer, { min: 0, max: 100 });
+        const grid = el('div', { class: 'strategy-choice-grid' });
+        activeButtons = choices.map((choice, i) => {
+          const value = typeof choice === 'object' ? choice.value : choice;
+          const label = typeof choice === 'object' ? choice.label : choice;
+          const button = el('button', { class: 'strategy-choice', 'aria-keyshortcuts': String(i + 1) }, String(label));
+          button.addEventListener('click', () => {
+            if (busy || api.isLocked() || button.disabled) return;
+            if (value !== current.answer) {
+              api.registerAttempt();
+              api.sfx.wrong();
+              button.disabled = true;
+              button.classList.add('is-wrong');
+              const retry = pair('再想一想，也可以看提示。', 'Try again, or ask for a hint.');
+              feedback.replaceChildren(bi(retry));
+              api.speak(retry);
+              return;
+            }
+            busy = true;
+            activeButtons.forEach(b => { b.disabled = true; });
+            button.classList.add('is-correct');
+            api.sfx.pop(index);
+            trail.appendChild(el('div', { class: 'strategy-trail-item' }, `✓ ${current.equation}`));
+            if (index === path.steps.length - 1) {
+              hint.disabled = true;
+              api.correct();
+            } else api.schedule(() => { index++; busy = false; renderStep(true); }, 450);
+          });
+          grid.appendChild(button);
+          return button;
+        });
+        challenge.replaceChildren(
+          el('div', { class: 'strategy-prompt' }, bi(current.prompt)),
+          el('div', { class: 'strategy-question' }, current.question), grid, hint, feedback);
+        if (announce) api.speak(current.prompt);
       }
-      boardEl.classList.add('nb-pulse');
-    },
-    onCorrect(boardEl) {
-      const slot = boardEl.querySelector('.ghost-slot');
-      if (slot) {
-        slot.replaceChildren(
-          missing <= 10
-            ? renderBlockChar(missing, { size: ghostSize, label: true, mood: 'excited' })
-            : el('div', { class: 'compare-card anim-pop', style: { pointerEvents: 'none' } }, String(missing))
-        );
-        slot.firstChild.classList?.add('anim-pop');
+      if (path) renderStep();
+      else {
+        method.replaceChildren(bi(pair('选一种方法，两种都可以', 'Choose a method — both work')));
+        const grid = el('div', { class: 'smart-methods' });
+        activeButtons = lesson.paths.map(option => {
+          const button = el('button', { class: 'btn' }, bi(option.name));
+          button.addEventListener('click', () => {
+            if (path || api.isLocked()) return;
+            path = option;
+            renderStep(true);
+          });
+          grid.appendChild(button);
+          return button;
+        });
+        challenge.appendChild(grid);
       }
+      api.setKeyHandler?.(key => {
+        if (!/^[1-3]$/.test(key) || busy || api.isLocked()) return false;
+        const button = activeButtons[Number(key) - 1];
+        if (!button || button.disabled) return false;
+        button.click();
+        return true;
+      });
     },
-    reveal(boardEl) {
-      this.onCorrect(boardEl);
-    },
-    explain: knownParts.length === 1
-      ? stateEq(knownParts[0], '+', missing, N)
-      : { zh: `${numWords(known).zh}加${numWords(missing).zh}等于${numWords(N).zh}`, en: `${numWords(known).en} plus ${numWords(missing).en} equals ${numWords(N).en}` },
-    correctDelay: 2100,
-    answerText: { zh: String(missing), en: String(missing) },
   };
 }
 
 export default {
-  id: 'composition',
-  rounds: 8,
+  id: 'composition', rounds: 5,
   levelHints: {
-    1: { zh: '分小数（到5）', en: 'Split up to 5' },
-    2: { zh: '分到8', en: 'Split up to 8' },
-    3: { zh: '凑十', en: 'Make ten' },
-    4: { zh: '分到20', en: 'Split up to 20' },
-    5: { zh: '三部分 · 凑100', en: 'Three parts · make 100' },
+    1: pair('拆数凑整 · 先到下一个十', 'Split to reach the next ten'),
+    2: pair('移一移 · 和不变', 'Move some · keep the total'),
+    3: pair('巧做减法 · 多减再补回', 'Subtract extra · add back'),
+    4: pair('三个数 · 找一对先凑整', 'Three numbers · find a pair'),
+    5: pair('一题多解 · 选择你的方法', 'Two ways · choose your method'),
   },
   celebrants: () => pickN([2, 3, 4, 5, 6, 7, 8, 9, 10], 3),
-  makeRound(level) {
-    if (level === 1) {
-      const N = randInt(3, 5);
-      return bondRound(N, [randInt(1, N - 1)], 5);
-    }
-    if (level === 2) {
-      const N = randInt(5, 8);
-      return bondRound(N, [randInt(1, N - 1)], 8);
-    }
-    if (level === 3) {
-      const N = pick([10, 10, 10, randInt(6, 9)]);
-      return bondRound(N, [randInt(1, N - 1)], 10);
-    }
-    if (level === 4) {
-      const N = randInt(11, 20);
-      return bondRound(N, [randInt(2, N - 2)], 20);
-    }
-    if (pick([true, false])) {
-      const N = randInt(8, 15);
-      const a = randInt(1, N - 4);
-      const b = randInt(1, N - a - 2);
-      return bondRound(N, [a, b], 15);
-    }
-    const a = 10 * randInt(1, 9);
-    return bondRound(100, [a], 100);
-  },
+  makeRound: strategyRound,
 };

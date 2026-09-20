@@ -2,7 +2,7 @@
 import { load, save } from './storage.js';
 
 let data = load('progress', {}); // { [gameId]: { [level]: {stars, best, plays} } }
-const PROGRESS_SCHEMA = 4;
+const PROGRESS_SCHEMA = 6;
 const storedSchema = data.__schemaVersion || 1;
 
 // Clear replaced level slots once so old stars are not assigned to new games.
@@ -18,6 +18,16 @@ if (storedSchema < 4 && data.memory) {
     if (data.memory[level]) data.memory[level + 2] = data.memory[level];
     delete data.memory[level];
   }
+}
+if (storedSchema < 5 && data.counting) {
+  // Preserve the old counting results without awarding stars in the new curriculum.
+  data.countingBasics = data.counting;
+  delete data.counting;
+}
+if (storedSchema < 6 && data.composition) {
+  // Keep earlier number-bond achievements separate from the new strategy levels.
+  data.compositionBasics = data.composition;
+  delete data.composition;
 }
 if (storedSchema < PROGRESS_SCHEMA) {
   data.__schemaVersion = PROGRESS_SCHEMA;

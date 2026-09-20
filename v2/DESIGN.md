@@ -221,16 +221,24 @@ so board-style games (Memory Match) reuse it. Progress (`js/core/progress.js`,
 
 ## 11. Game specifications
 
-**counting · 数一数** (ages 3–6) — Tap blocks to count: each tap lights the block,
-plays a rising note, and speaks the count. Round types: count-then-pick-numeral,
-"find N" among characters, and (L3+) read tens+ones composites.
-L1 1–5 · L2 1–10 · L3 1–20 with ten-frames · L4 to 50, count by 2/5/10 · L5 to 100 &
-place value (tens/ones).
+**counting · 数数与规律** (ages 5–9) — Five questions per session, all values within
+0–100. L1 skip by 2/5/10 · L2 equal jumps from arbitrary starts · L3 backwards jumps ·
+L4 missing interior term · L5 identify the constant difference · L6 jumps grow by 1 ·
+L7 alternate two distinct positive jumps. Changing-pattern tasks name the rule family
+to avoid ambiguous guessing. Help is opt-in; completed sequences stay visible. Speech reads only the question,
+then the answer and a short rule, without reciting the sequence.
+Progress schema 5 archives former Counting results as `countingBasics`.
 
-**composition · 分与合** (ages 4–7) — The signature split: character N breaks into A
-and a ghost "?" part; find the missing part (number-bond model).
-L1 N ≤ 5 · L2 N ≤ 8 · L3 make-10 focus · L4 N ≤ 20 · L5 three parts / make-100 with
-tens.
+**composition · 巧拆巧算 / Smart Splits** (ages 6–9) — Five rounds, with three
+child-solved strategy steps in each. L1 split to reach the next ten · L2 transfer
+between addends while preserving the total · L3 subtract a round ten and add back ·
+L4 choose the unique pair that makes a multiple of ten, then add the remaining term ·
+L5 choose either transfer or addition compensation for the same problem.
+All operands, intermediate values and results stay within 0–100. Later steps stay
+hidden until the current step is solved; mistakes allow retries and count toward
+stars. Help is opt-in, speech is short, and completed transformations stay visible.
+These are transformation exercises rather than final-answer shortcuts. Schema 6
+archives earlier Number Bonds results under `compositionBasics`.
 
 **addition · 加法** (ages 4–9) — Two characters walk together and **merge** into the
 sum after you answer.

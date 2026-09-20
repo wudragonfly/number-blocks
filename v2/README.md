@@ -1,9 +1,9 @@
 # 数字方块 · Number Blocks
 
 Bilingual (中文/English) math games for kids aged 3–10, styled after the block
-characters kids love — counting, number bonds, + − × ÷, fractions, decimals &
+characters kids love — counting patterns, smart mental-math strategies, + − × ÷, fractions, decimals &
 percent, and a memory match game. Voice everywhere, stars to earn, five
-difficulty levels in most games, seven in Addition and Memory Match, and nine in Subtraction.
+difficulty levels in most games, seven in Counting & Patterns, Addition and Memory Match, and nine in Subtraction.
 
 **Design:** see [DESIGN.md](DESIGN.md). **Stack:** plain HTML/CSS/JS ES modules —
 no build step, no dependencies.
