@@ -514,7 +514,7 @@
 .count-number.is-missing { border: 2px dashed #db8119; background: #fff; color: #a55a08; }
 .count-number.is-filled { border-style: solid; background: #e4f6df; color: #27632b; }
 .count-arrow { color: #9a7142; font-size: clamp(12px, 2vw, 22px); }
-.count-sequence + .btn { margin-top: 16px; }
+.count-sequence + .strategy-direct-toggle { margin-top: 16px; }
 @media (max-width: 480px) { .count-number { min-height: 48px; border-radius: 10px; } }
 
 .smart-splits .strategy-question { font-size: clamp(22px, 5vw, 38px); overflow-wrap: anywhere; }

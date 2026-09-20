@@ -70,7 +70,7 @@ function patternRound(level, roundIndex) {
       });
       const hint = el('div', { class: 'board-note' });
       hint.hidden = true;
-      help = el('button', { class: 'btn' }, bi({ zh: '我需要帮助', en: 'I need help' }));
+      help = el('button', { class: 'strategy-direct-toggle' }, bi({ zh: '我需要帮助', en: 'I need help' }));
       help.addEventListener('click', () => {
         if (api.isLocked()) return;
         const clue = ruleQuestion
