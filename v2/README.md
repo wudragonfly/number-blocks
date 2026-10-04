@@ -1,9 +1,11 @@
 # 数字方块 · Number Blocks
 
 Bilingual (中文/English) math games for kids aged 3–10, styled after the block
-characters kids love — counting patterns, smart mental-math strategies, + − × ÷, fractions, decimals &
-percent, and a memory match game. Voice everywhere, stars to earn, five
-difficulty levels in most games, seven in Counting & Patterns, Addition and Memory Match, and nine in Subtraction.
+characters kids love — counting patterns, smart mental-math strategies, + − × ÷,
+written addition and subtraction, fractions, decimals, and a memory match game.
+Voice everywhere, stars to earn, five difficulty levels in most games, six in
+Column Addition & Subtraction, seven in Counting & Patterns, Addition and Memory
+Match, and nine in Subtraction.
 
 **Design:** see [DESIGN.md](DESIGN.md). **Stack:** plain HTML/CSS/JS ES modules —
 no build step, no dependencies.
@@ -26,7 +28,8 @@ python3 -m http.server 8000
 
 ## Features
 
-- 🎮 9 games × 5–9 levels (age 3 → 10), one shared engine
+- 🎮 10 games × 5–9 levels (age 3 → 10), one shared engine
+- 🧮 Written addition and subtraction to three digits, with place-value animations and column-by-column practice
 - 🧩 Interactive 凑十法 / 破十法 / 平十法 with voice on every step and replayable equations
 - 🗣️ Voice via the Web Speech API — 中文 / English / 双语 (speaks both)
 - 🎵 Sound effects synthesized with WebAudio (zero audio files)

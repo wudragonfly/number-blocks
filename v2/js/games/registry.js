@@ -52,6 +52,17 @@ export const GAMES = [
     load: () => import('./subtraction.js'),
   },
   {
+    id: 'column-arithmetic',
+    name: { zh: '竖式加减法', en: 'Column Addition & Subtraction' },
+    tagline: { zh: '看懂数位，一列一列算！', en: 'Understand place value, then solve each column!' },
+    ages: '7-10',
+    levelCount: 6,
+    color: '#18a999',
+    icon: () => el('span', { class: 'column-card-icon' },
+      el('span', {}, ' 24'), el('span', {}, '+13'), el('span', {}, ' 37')),
+    load: () => import('./columnArithmetic.js'),
+  },
+  {
     id: 'multiplication',
     name: { zh: '乘法', en: 'Multiplication' },
     tagline: { zh: '排成方阵数得快！', en: 'Arrays make counting fast!' },

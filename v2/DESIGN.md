@@ -22,7 +22,7 @@ and iPad browsers.
 |---|---|
 | 6 standalone HTML pages, ~7,400 lines, CSS+JS fully duplicated per page | SPA: one `index.html`, shared core modules, each game is a single ES module |
 | Blocks were plain colored squares | Parametric SVG characters: faces, moods, limbs, blinking, per-number identity |
-| Only counting/composition/+/−/× | 9 games through decimals & percent, with 5–9 difficulty levels |
+| Only counting/composition/+/−/× | 10 games through written arithmetic and decimals, with 5–9 difficulty levels |
 | Per-page ad-hoc settings | One settings store + one settings UI (global + per-game sections) |
 | No progress, no reward loop | Stars per game/level, streaks, confetti, celebration screens |
 | Full page reload between games; audio re-unlock every page | Hash-routed SPA: audio unlocked once, instant navigation |
@@ -43,7 +43,8 @@ Feedback policy (uniform across games):
 4. 3-correct streak → bonus fanfare. End of session → star screen (always ≥ 1 star:
    3★ ≥ 90% first-try accuracy, 2★ ≥ 65%, else 1★).
 
-Sessions are short by design: **5 rounds** per quiz at every level.
+Sessions are short by design: **5 rounds** per quiz at every level, except the
+six-change place-value lesson in Column Addition & Subtraction.
 Memory Match remains one complete board.
 
 Guided strategy rounds do not reveal the calculation automatically. The child answers
@@ -254,6 +255,15 @@ ones · L6 two-digit regrouping with 借十法 · L7 two-digit regrouping with �
 two-digit regrouping with 平十法 · L9 two-digit minus two-digit with regrouping,
 subtracting tens first and bridging through a ten for the remaining ones.
 Every strategy step waits for the child to choose an answer.
+
+**column-arithmetic · 竖式加减法** (ages 7–10) — First show a written sum with
+hundreds, tens, and ones aligned, and identify the value of each digit. Then
+animate how ±1, ±10, and ±100 changes exactly one place after the answer:
+the changed digit rolls up one notch for addition or down one notch for
+subtraction, then the written result appears. L3–L6 practice two-
+then three-digit written addition and subtraction, first without regrouping and
+then with one carry or borrow. Children enter each result digit from right to
+left; carry and borrow marks appear above the affected column.
 
 **multiplication · 乘法** (ages 6–10) — Arrays and equal groups build row-by-row with
 sound; skip counting aloud.
