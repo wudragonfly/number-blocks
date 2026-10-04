@@ -83,9 +83,9 @@ export const GAMES = [
   },
   {
     id: 'decimals',
-    name: { zh: '小数·百分数', en: 'Decimals & %' },
-    tagline: { zh: '0.5 = 50% 的秘密！', en: 'The secret of 0.5 = 50%!' },
-    ages: '8-10',
+    name: { zh: '小数', en: 'Decimals' },
+    tagline: { zh: '分数也可以这样写！', en: 'Fractions have decimal names too!' },
+    ages: '7-10',
     color: '#ec008c',
     icon: () => fracBar(10, 5, { width: 110, height: 30, color: '#ec008c' }),
     load: () => import('./decimals.js'),

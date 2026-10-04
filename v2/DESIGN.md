@@ -271,11 +271,12 @@ L1 halves & quarters · L2 unit fractions to 1/8 (shade it yourself) · L3 non-u
 same-denominator compare · L4 equivalents & fraction of a set · L5 add same-denominator
 & mixed numbers intro.
 
-**decimals · 小数·百分数** (ages 8–10) — Hundred-grid (100 mini blocks) links
-fraction ↔ decimal ↔ percent; number line for tenths.
-L1 tenths on a bar · L2 hundredths on the grid · L3 the triple match 1/2 = 0.5 = 50% ·
-L4 compare/order decimals, percent of round amounts · L5 percent of any amount,
-decimal sums to 1, mini "sale price" stories.
+**decimals · 小数** (ages 7–10) — A fraction-first introduction: a ten-part bar
+shows that 3/10 and 0.3 name the same amount. L1 offers direct answers plus an
+optional, child-solved three-step bridge (ten equal parts -> shaded parts -> decimal),
+so help never simply reveals an answer. L2 matches familiar fractions to decimals ·
+L3 places tenths on a 0–2 number line · L4 compares visual models · L5 adds tenths.
+Percent is intentionally deferred until this meaning is secure.
 
 **memory · 记忆配对** (ages 3–10) — Classic flip-and-match board; every flip speaks
 the card. Pairs by level: L1 numeral↔character 1–5 (6 cards) · L2 1–10 (12) ·
