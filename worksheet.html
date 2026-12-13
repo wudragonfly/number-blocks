@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>数学试卷 · Number Blocks Worksheets</title>
+  <link rel="icon" href="./v2/assets/favicon.svg">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: linear-gradient(#93d4fa, #e0f5ff); color: #35364a;
+      font-family: ui-rounded, -apple-system, "PingFang SC", sans-serif }
+    main { display: grid; grid-template-columns: 310px 1fr; gap: 28px; align-items: start;
+      max-width: 1110px; margin: auto; padding: 32px 20px; min-height: 100vh }
+    aside, article { background: white; box-shadow: 0 8px 24px #24497624 }
+    aside { border-radius: 24px; padding: 22px }
+    a { color: #5252af; font-weight: bold; text-decoration: none }
+    h1 { font-size: 22px; margin: 22px 0 4px }
+    p { margin: 0 0 18px; font-size: 14px; color: #60627a }
+    fieldset { border: none; margin: 0 0 20px; padding: 0 }
+    legend { font-weight: bold; margin-bottom: 8px }
+    label { display: flex; align-items: center; gap: 10px; border: 2px solid transparent;
+      border-radius: 12px; cursor: pointer; padding: 7px 8px; font-weight: 600 }
+    label:hover { background: #f5f6ff }
+    label:has(:checked) { border-color: #6060ca; background: #eeeeff; color: #4242a0 }
+    input { margin: 0; accent-color: #5555bc }
+    small { display: block; font-size: 12px; font-weight: 500; color: #60627a }
+    button { width: 100%; padding: 12px; border: none; border-radius: 14px;
+      background: #eeeeff; color: #4444a7; font: inherit; font-weight: bold; cursor: pointer }
+    #print { margin-top: 10px; background: #5555bc; color: white }
+    button:hover { filter: brightness(.94) }
+    article { container-type: inline-size; aspect-ratio: 8.5 / 11; padding: 5.88%; color: #161626;
+      font-family: Arial, "PingFang SC", sans-serif }
+    header { display: flex; justify-content: space-between; align-items: center; font-size: 2.3cqw }
+    h2 { font-size: 3.8cqw; margin: 0 }
+    .fields { display: flex; gap: 4cqw; margin: 4cqw 0 1cqw; padding-bottom: 3cqw;
+      border-bottom: .3cqw solid; font-size: 2.35cqw }
+    .fields span, li { display: flex; align-items: baseline; gap: 1.5cqw }
+    .fields span { flex: 1 }
+    .fields span:first-child { flex: 1.4 }
+    .fields span::after, li::after { content: ""; flex: 1; border-bottom: .16cqw solid }
+    ol { counter-reset: problem; list-style: none; margin: 0; padding: 0; display: grid;
+      grid-template-columns: repeat(2, 1fr); column-gap: 7cqw; grid-auto-rows: 11.35cqw }
+    li { counter-increment: problem; padding-top: 3.8cqw; font-size: 3.65cqw; font-variant-numeric: tabular-nums }
+    li::before { content: counter(problem) "."; width: 4cqw; font-size: 2.2cqw; color: #555 }
+    @media screen and (max-width: 800px) {
+      main { grid-template-columns: 1fr; padding: 14px; gap: 18px }
+      aside { padding: 16px }
+      fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) }
+      label { font-size: 14px; gap: 5px; padding: 6px 2px }
+    }
+    @page { size: letter portrait; margin: .5in }
+    @media print {
+      body { background: white }
+      main { display: block; padding: 0; min-height: 0 }
+      aside { display: none }
+      article { box-shadow: none; padding: 0; aspect-ratio: auto; color: black }
+      ol { grid-auto-rows: .83in }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <aside>
+    <a href="./index.html">← 首页 · Number Blocks</a>
+    <h1>数学试卷 · Worksheets</h1>
+    <p>20 题 · US Letter (8.5 × 11 in)</p>
+    <fieldset>
+      <legend>选择题型 · Quiz type</legend>
+      <label><input type="radio" name="type" value="+" checked><span>两位数 + 两位数<small>Addition</small></span></label>
+      <label><input type="radio" name="type" value="−"><span>两位数 − 两位数<small>Subtraction</small></span></label>
+      <label><input type="radio" name="type" value="×"><span>两位数 × 一位数<small>Multiplication</small></span></label>
+      <label><input type="radio" name="type" value="÷"><span>两位数 ÷ 一位数<small>Division</small></span></label>
+      <label><input type="radio" name="type" value="+−"><span>混合加减<small>Add &amp; subtract</small></span></label>
+      <label><input type="radio" name="type" value="×÷"><span>混合乘除<small>Multiply &amp; divide</small></span></label>
+      <label><input type="radio" name="type" value="+−×÷"><span>混合加减乘除<small>All four operations</small></span></label>
+    </fieldset>
+    <button id="shuffle">换一组 · New questions</button>
+    <button id="print">打印 · Print</button>
+  </aside>
+  <article>
+    <header><h2>数学小测 · Math Quiz</h2><strong id="topic"></strong></header>
+    <div class="fields"><span>姓名 Name</span><span>日期 Date</span><span>得分 Score</span></div>
+    <ol></ol>
+  </article>
+</main>
+<script>
+  const randomInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+
+  function question(op) {
+    const a = randomInt(op === '−' ? 20 : 10, 99);
+    let b;
+    switch (op) {
+      case '+': b = randomInt(10, 99); break;
+      case '−':
+        do {
+          b = randomInt(10, a - 1);
+        } while (a % 10 >= b % 10 && a - b <= 10);
+        break;
+      case '×': b = randomInt(3, 9); break;
+      case '÷':
+        b = randomInt(2, 9);
+        const quotient = randomInt(Math.ceil(10 / b), 10);
+        return `${b * quotient} ÷ ${b} =`;
+    }
+    return `${a} ${op} ${b} =`;
+  }
+
+  function generate() {
+    const selected = document.querySelector('input:checked');
+    const operations = selected.value;
+    const questions = [];
+    for (const op of operations) {
+      const group = new Set();
+      while (group.size < 20 / operations.length) group.add(question(op));
+      questions.push(...group);
+    }
+    for (let i = questions.length - 1; i > 0; i--) {
+      const j = randomInt(0, i);
+      [questions[i], questions[j]] = [questions[j], questions[i]];
+    }
+    document.querySelector('#topic').textContent = selected.parentElement.querySelector('small').textContent;
+    document.querySelector('ol').replaceChildren(...questions.map(text => {
+      const item = document.createElement('li');
+      item.textContent = text;
+      return item;
+    }));
+  }
+
+  document.querySelector('fieldset').onchange = generate;
+  document.querySelector('#shuffle').onclick = generate;
+  document.querySelector('#print').onclick = () => window.print();
+  generate();
+</script>
+</body>
+</html>
