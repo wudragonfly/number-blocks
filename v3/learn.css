@@ -1,0 +1,21 @@
+.lesson{max-width:820px;margin:22px auto;text-align:center;background:linear-gradient(155deg,#463883,#262051);border:1px solid #ffffff38;border-radius:30px;overflow:hidden;padding:20px}
+.lesson .row{justify-content:center;flex-wrap:wrap}
+.lesson h2{margin:4px auto 16px}
+.lesson svg{display:block;position:static;width:100%;height:auto;border-radius:22px;background:radial-gradient(ellipse at bottom,#343480,#15143b 80%)}
+.lesson p{margin:14px auto;min-height:3em;font-size:clamp(17px,3vw,23px);max-width:620px}
+.lesson input{width:min(45%,290px);accent-color:#73ffe6;cursor:pointer}
+.lesson label{color:#89ffee;margin:18px auto}
+.lesson button{font-size:16px;padding:10px 14px}
+.lesson button:disabled{opacity:.45}
+.lesson text{font-family:system-ui;font-weight:850;paint-order:stroke;stroke:#171536;stroke-width:2}
+.arrive{animation:land .55s cubic-bezier(.22,1.6,.4,1) backwards;transform-box:fill-box;transform-origin:center}
+.trace{stroke-dasharray:1;animation:draw 1.4s ease-out backwards}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes land{from{opacity:0;transform:translateY(-38px) scale(.55) rotate(-9deg)}}
+@media(max-width:560px){.lesson{padding:10px}.lesson .row{gap:7px}.lesson button{font-size:14px;padding:9px}.lesson label{font-size:15px}}
+.skills{font-size:15px;color:#9af6ec;margin:0 0 16px}
+.model{padding:24px 10px;border-radius:20px;background:#191745;color:#ffdf73;font-size:clamp(21px,4vw,35px);line-height:1.6}
+.model span{display:inline-block;white-space:pre-wrap;animation:land .6s backwards}
+.model span:last-child{color:#71efe2}
+.worked p{line-height:1.55;margin:24px auto;max-width:515px}
+.worked button{margin:5px}
