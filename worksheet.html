@@ -28,6 +28,11 @@
       background: #eeeeff; color: #4444a7; font: inherit; font-weight: bold; cursor: pointer }
     #print { margin-top: 10px; background: #5555bc; color: white }
     button:hover { filter: brightness(.94) }
+    .history { margin-top: 20px; border-top: 1px solid #ddddef; padding-top: 14px }
+    .history label { padding: 0; margin-bottom: 6px }
+    select { width: 100%; padding: 9px 4px; border: 1px solid #aaaacf; border-radius: 8px;
+      background: white; color: inherit; font-size: 14px }
+    .history small { margin-top: 6px; line-height: 1.5 }
     article { container-type: inline-size; aspect-ratio: 8.5 / 11; padding: 5.88%; color: #161626;
       font-family: Arial, "PingFang SC", sans-serif }
     header { display: flex; justify-content: space-between; align-items: center; font-size: 2.3cqw }
@@ -36,7 +41,7 @@
       border-bottom: .3cqw solid; font-size: 2.35cqw }
     .fields span, li { display: flex; align-items: baseline; gap: 1.5cqw }
     .fields span { flex: 1 }
-    .fields span:first-child { flex: 1.4 }
+    .fields span:nth-child(-n+2) { flex: 1.2 }
     .fields span::after, li::after { content: ""; flex: 1; border-bottom: .16cqw solid }
     ol { counter-reset: problem; list-style: none; margin: 0; padding: 0; display: grid;
       grid-template-columns: repeat(2, 1fr); column-gap: 7cqw; grid-auto-rows: 11.35cqw }
@@ -76,6 +81,13 @@
     </fieldset>
     <button id="shuffle">换一组 · New questions</button>
     <button id="print">打印 · Print</button>
+    <section class="history">
+      <label for="recent">最近打印 · Recent prints</label>
+      <select id="recent"></select>
+      <small>本浏览器保留最近 10 份。打开打印窗口即保存，取消打印也会记录。<br>
+        This browser saves the last 10 worksheets when printing opens, even if canceled.</small>
+      <small id="warning" role="status"></small>
+    </section>
   </aside>
   <article>
     <header><h2>数学小测 · Math Quiz</h2><strong id="topic"></strong></header>
@@ -126,17 +138,83 @@
         questions.push(text);
       }
     }
+    showSheet({ type: operations, questions });
+  }
+
+  const storageKey = 'numberblocks.worksheet.prints.v1';
+  const recent = document.querySelector('#recent');
+  const types = [...document.querySelectorAll('input[name="type"]')];
+  let current;
+  let saved = [];
+
+  function showSheet(sheet) {
+    current = sheet;
+    const { type, questions } = sheet;
+    const selected = types.find(input => input.value === type);
+    selected.checked = true;
     document.querySelector('#topic').textContent = selected.parentElement.querySelector('small').textContent;
     document.querySelector('ol').replaceChildren(...questions.map(text => {
       const item = document.createElement('li');
       item.textContent = text;
       return item;
     }));
+    updateMenu();
   }
 
+  function updateMenu() {
+    const prompt = new Option(saved.length ? '选择试卷 · Select to preview' : '暂无记录 · No prints yet', '');
+    prompt.disabled = true;
+    recent.replaceChildren(prompt);
+    recent.disabled = !saved.length;
+    let match = '';
+    saved.forEach(({ time, type, questions }, index) => {
+      const date = new Date(time).toLocaleString([], {
+        month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false
+      });
+      recent.add(new Option(`${date} · ${type} · ${questions[0]}`, index));
+      if (questions.join() === current.questions.join()) match = String(index);
+    });
+    recent.value = match;
+    document.querySelector('#print').textContent = match ? '重新打印 · Reprint' : '打印 · Print';
+  }
+
+  function storageWarning() {
+    document.querySelector('#warning').textContent = '记录仅在当前页面有效 · History available only until reload.';
+  }
+
+  function loadHistory() {
+    try {
+      const entries = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      saved = entries.filter(sheet => sheet && Number.isFinite(sheet.time) &&
+        types.some(input => input.value === sheet.type) &&
+        Array.isArray(sheet.questions) && sheet.questions.length === 20 &&
+        sheet.questions.every(q => typeof q === 'string')).slice(0, 10);
+    } catch {
+      storageWarning();
+    }
+  }
+
+  window.addEventListener('beforeprint', () => {
+    const others = saved.filter(sheet => sheet.questions.join() !== current.questions.join());
+    saved = [{ ...current, time: Date.now() }, ...others.slice(0, 9)];
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(saved));
+    } catch {
+      storageWarning();
+    }
+    updateMenu();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === storageKey || event.key === null) {
+      loadHistory();
+      updateMenu();
+    }
+  });
+  recent.onchange = () => showSheet(saved[recent.value]);
   document.querySelector('fieldset').onchange = generate;
   document.querySelector('#shuffle').onclick = generate;
   document.querySelector('#print').onclick = () => window.print();
+  loadHistory();
   generate();
 </script>
 </body>
