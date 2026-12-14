@@ -53,12 +53,13 @@
       fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) }
       label { font-size: 14px; gap: 5px; padding: 6px 2px }
     }
-    @page { size: letter portrait; margin: .5in }
+    /* Keep whitespace inside the sheet so browser headers and footers have no page margin. */
+    @page { size: letter portrait; margin: 0 }
     @media print {
       body { background: white }
       main { display: block; padding: 0; min-height: 0 }
       aside { display: none }
-      article { box-shadow: none; padding: 0; aspect-ratio: auto; color: black }
+      article { box-shadow: none; padding: .5in; aspect-ratio: auto; color: black }
       ol { grid-auto-rows: .83in }
     }
   </style>
