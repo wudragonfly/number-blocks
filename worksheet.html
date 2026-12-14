@@ -98,7 +98,16 @@
 <script>
   const randomInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
-  function question(op) {
+  function shuffled(values) {
+    const result = [...values];
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = randomInt(0, i);
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+
+  function question(op, multiplier) {
     const a = randomInt(op === '−' ? 20 : 10, 99);
     let b;
     switch (op) {
@@ -108,7 +117,7 @@
           b = randomInt(10, a - 1);
         } while (a % 10 >= b % 10 && a - b <= 10);
         break;
-      case '×': b = randomInt(3, 9); break;
+      case '×': b = multiplier; break;
       case '÷':
         b = randomInt(2, 9);
         const quotient = randomInt(Math.ceil(10 / b), 10);
@@ -122,17 +131,17 @@
     const operations = selected.value;
     const questions = [];
     const seen = new Set();
+    // Cycle through one random permutation so even consecutive groups stay balanced.
+    const multipliers = shuffled([3, 4, 5, 6, 7, 8, 9]);
+    let multiplicationCount = 0;
     // Each round includes every selected operation once.
     while (questions.length < 20) {
-      const round = [...operations];
-      for (let i = round.length - 1; i > 0; i--) {
-        const j = randomInt(0, i);
-        [round[i], round[j]] = [round[j], round[i]];
-      }
-      for (const op of round) {
+      for (const op of shuffled(operations)) {
+        const multiplier = multipliers[multiplicationCount % multipliers.length];
+        if (op === '×') multiplicationCount++;
         let text;
         do {
-          text = question(op);
+          text = question(op, multiplier);
         } while (seen.has(text));
         seen.add(text);
         questions.push(text);
