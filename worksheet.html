@@ -128,15 +128,29 @@
     const numbers = Array.from({ length: 90 }, (_, i) => i + 10);
     const divisions = [];
     if (operations.includes('÷')) {
-      for (const dividend of shuffled(numbers)) {
-        if (!available(dividend)) continue;
-        const divisor = shuffled([2, 3, 4, 5, 6, 7, 8, 9]).find(d =>
-          dividend % d === 0 && dividend / d <= 10);
-        if (!divisor) continue;
-        reserve(dividend);
-        divisions.push(`${dividend} ÷ ${divisor} =`);
-        if (divisions.length === 20 / operations.length) break;
+      const divisors = shuffled([2, 3, 4, 5, 6, 7, 8, 9]);
+      const slots = Array.from({ length: 20 / operations.length }, (_, i) => ({
+        divisor: divisors[i % divisors.length], index: i
+      }));
+      // Smaller divisors have fewer possible dividends. Keep the shuffled order for display.
+      slots.sort((a, b) => a.divisor - b.divisor);
+      function assignDividend(i) {
+        if (i === slots.length) return true;
+        const { divisor, index } = slots[i];
+        for (const quotient of shuffled([2, 3, 4, 5, 6, 7, 8, 9, 10])) {
+          const dividend = divisor * quotient;
+          if (dividend < 10 || !available(dividend)) continue;
+          reserve(dividend);
+          if (assignDividend(i + 1)) {
+            divisions[index] = `${dividend} ÷ ${divisor} =`;
+            return true;
+          }
+          used.delete(dividend);
+          if (dividend % 10 === 0) tensLeft++;
+        }
+        return false;
       }
+      if (!assignDividend(0)) throw new Error('No valid division worksheet');
     }
 
     const multipliers = shuffled([3, 4, 5, 6, 7, 8, 9]);
