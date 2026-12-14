@@ -109,14 +109,22 @@
     const selected = document.querySelector('input:checked');
     const operations = selected.value;
     const questions = [];
-    for (const op of operations) {
-      const group = new Set();
-      while (group.size < 20 / operations.length) group.add(question(op));
-      questions.push(...group);
-    }
-    for (let i = questions.length - 1; i > 0; i--) {
-      const j = randomInt(0, i);
-      [questions[i], questions[j]] = [questions[j], questions[i]];
+    const seen = new Set();
+    // Each round includes every selected operation once.
+    while (questions.length < 20) {
+      const round = [...operations];
+      for (let i = round.length - 1; i > 0; i--) {
+        const j = randomInt(0, i);
+        [round[i], round[j]] = [round[j], round[i]];
+      }
+      for (const op of round) {
+        let text;
+        do {
+          text = question(op);
+        } while (seen.has(text));
+        seen.add(text);
+        questions.push(text);
+      }
     }
     document.querySelector('#topic').textContent = selected.parentElement.querySelector('small').textContent;
     document.querySelector('ol').replaceChildren(...questions.map(text => {
